@@ -47,9 +47,14 @@ function prepareDatedResume(configuredPath, date = new Date()) {
   let sourcePath = null;
   let isDatedSource = false;
 
-  if (fs.existsSync(resolvedConfigured)) {
-    sourcePath = resolvedConfigured;
-    isDatedSource = DATED_RESUME_REGEX.test(path.basename(resolvedConfigured));
+  const configuredCandidates = resolvedConfigured.toLowerCase().endsWith('.pdf')
+    ? [resolvedConfigured]
+    : [resolvedConfigured, `${resolvedConfigured}.pdf`];
+  const existingConfigured = configuredCandidates.find(candidate => fs.existsSync(candidate));
+
+  if (existingConfigured) {
+    sourcePath = existingConfigured;
+    isDatedSource = DATED_RESUME_REGEX.test(path.basename(existingConfigured));
   } else {
     const existingDated = findLatestDatedResume(targetDir);
     if (existingDated) {
