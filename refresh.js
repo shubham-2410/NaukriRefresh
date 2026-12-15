@@ -7,9 +7,31 @@ const EMAIL = process.env.NAUKRI_EMAIL;
 const PASSWORD = process.env.NAUKRI_PASSWORD;
 const RESUME_PATH = process.env.RESUME_PATH;
 
-const RESUME_PREFIX = 'Shubham_Phalke_SDET_Automation_';
-const DATED_RESUME_REGEX = /^Shubham_Phalke_SDET_Automation_\d{2}_[A-Za-z]{3,4}_\d{4}\.pdf$/;
+const DEFAULT_RESUME_PREFIX = 'Shubham_Phalke_SDET_Automation_';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function getResumePrefix(configuredPath, overridePrefix = process.env.RESUME_PREFIX) {
+  if (overridePrefix && overridePrefix.trim()) {
+    const trimmed = overridePrefix.trim();
+    return trimmed.endsWith('_') ? trimmed : `${trimmed}_`;
+  }
+
+  if (!configuredPath) return DEFAULT_RESUME_PREFIX;
+
+  const base = path.basename(configuredPath, path.extname(configuredPath))
+    .replace(/_\d{2}_[A-Za-z]{3,4}_\d{4}$/, '')
+    .replace(/_?Resume$/i, '');
+
+  return base ? `${base}_` : DEFAULT_RESUME_PREFIX;
+}
+
+function buildDatedResumeRegex(prefix) {
+  return new RegExp(`^${escapeRegExp(prefix)}\\d{2}_[A-Za-z]{3,4}_\\d{4}\\.pdf$`);
+}
 
 function getFormattedDateIST(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -24,11 +46,11 @@ function getFormattedDateIST(date = new Date()) {
   return `${map.day}_${monthName}_${map.year}`;
 }
 
-function findLatestDatedResume(dir) {
+function findLatestDatedResume(dir, datedRegex) {
   if (!fs.existsSync(dir)) return null;
 
   const matches = fs.readdirSync(dir)
-    .filter(name => DATED_RESUME_REGEX.test(name))
+    .filter(name => datedRegex.test(name))
     .map(name => {
       const fullPath = path.join(dir, name);
       return { fullPath, mtimeMs: fs.statSync(fullPath).mtimeMs };
@@ -41,7 +63,9 @@ function findLatestDatedResume(dir) {
 function prepareDatedResume(configuredPath, date = new Date()) {
   const resolvedConfigured = path.resolve(__dirname, configuredPath);
   const targetDir = path.dirname(resolvedConfigured);
-  const datedFileName = `${RESUME_PREFIX}${getFormattedDateIST(date)}.pdf`;
+  const resumePrefix = getResumePrefix(resolvedConfigured);
+  const datedRegex = buildDatedResumeRegex(resumePrefix);
+  const datedFileName = `${resumePrefix}${getFormattedDateIST(date)}.pdf`;
   const targetPath = path.join(targetDir, datedFileName);
 
   let sourcePath = null;
@@ -54,9 +78,9 @@ function prepareDatedResume(configuredPath, date = new Date()) {
 
   if (existingConfigured) {
     sourcePath = existingConfigured;
-    isDatedSource = DATED_RESUME_REGEX.test(path.basename(existingConfigured));
+    isDatedSource = datedRegex.test(path.basename(existingConfigured));
   } else {
-    const existingDated = findLatestDatedResume(targetDir);
+    const existingDated = findLatestDatedResume(targetDir, datedRegex);
     if (existingDated) {
       sourcePath = existingDated;
       isDatedSource = true;
@@ -82,7 +106,7 @@ function prepareDatedResume(configuredPath, date = new Date()) {
   }
 
   for (const entry of fs.readdirSync(targetDir)) {
-    if (DATED_RESUME_REGEX.test(entry) && entry !== datedFileName) {
+    if (datedRegex.test(entry) && entry !== datedFileName) {
       fs.unlinkSync(path.join(targetDir, entry));
     }
   }
@@ -141,25 +165,20 @@ async function updateResume(page) {
     await randomDelay(4000, 6000);
 
     // Try direct file input first
-    let uploaded = false;
+    const fileInput = page.locator('input[type="file"]').first();
     try {
-      const fileInput = page.locator('input[type="file"]').first();
       await fileInput.waitFor({ state: 'attached', timeout: 5000 });
-      await fileInput.setInputFiles(resumeFilePath);
-      await randomDelay(4000, 6000);
-      uploaded = true;
     } catch {
-      // Click Update button first then upload
-      await page.click('a:has-text("Update"), button:has-text("Update resume"), label:has-text("Update")', { timeout: 5000 });
+      // Click visible Update resume button first if file input isn't attached yet
+      const updateBtn = page.locator('button:has-text("Update resume"):visible, input[value*="Update resume" i]:visible, a:has-text("Update resume"):visible, label:has-text("Update"):visible').first();
+      await updateBtn.click({ timeout: 5000 });
       await randomDelay(1000, 2000);
-      const fileInput = page.locator('input[type="file"]').first();
       await fileInput.waitFor({ state: 'attached', timeout: 5000 });
-      await fileInput.setInputFiles(resumeFilePath);
-      await randomDelay(4000, 6000);
-      uploaded = true;
     }
 
-    if (uploaded) console.log('✅ Resume uploaded successfully!');
+    await fileInput.setInputFiles(resumeFilePath);
+    await randomDelay(4000, 6000);
+    console.log('✅ Resume uploaded successfully!');
   } catch (e) {
     console.log('❌ Resume upload failed:', e.message);
   }
@@ -290,4 +309,4 @@ if (require.main === module) {
   refreshNaukriProfile();
 }
 
-module.exports = { getFormattedDateIST, prepareDatedResume };
+module.exports = { getFormattedDateIST, getResumePrefix, buildDatedResumeRegex, prepareDatedResume };

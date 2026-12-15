@@ -1,0 +1,129 @@
+%-------------------------
+% Shubham Phalke - SDET Resume (Overleaf / pdflatex ready)
+% Clean single-column ATS-friendly layout
+%-------------------------
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[margin=0.40in]{geometry}
+\usepackage{xcolor}
+
+\definecolor{accent}{RGB}{27, 79, 138}
+
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-6pt}\scshape\raggedright\large\bfseries\color{accent}
+}{}{0em}{}[\color{accent}\titlerule \vspace{-4pt}]
+
+\newcommand{\resumeItem}[1]{
+  \item\small{#1 \vspace{-1pt}}
+}
+
+\newcommand{\resumeSubheading}[2]{
+  \vspace{-1pt}\item
+  \begin{tabular*}{\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & \small #2 \\
+  \end{tabular*}\vspace{-4pt}
+}
+
+\newcommand{\resumeProjectHeading}[1]{
+  \vspace{-1pt}\item
+  \textbf{#1} \vspace{-4pt}
+}
+
+\begin{document}
+
+%---------- HEADER ----------
+\begin{center}
+  {\Huge \bfseries SHUBHAM PHALKE} \\[3pt]
+  \small
+  \href{mailto:phalkeshubham2003@gmail.com}{phalkeshubham2003@gmail.com} $|$
+  +91-7387618063 $|$
+  \href{https://linkedin.com/in/shubhamphalke2410}{linkedin.com/in/shubhamphalke2410} $|$
+  \href{https://github.com/shubham-2410}{github.com/shubham-2410}
+\end{center}
+\vspace{-7pt}
+
+%---------- TECHNICAL SKILLS ----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0in, label={}]
+  \small{\item{
+    \textbf{Test Automation \& QA:} Playwright, JavaScript Test Frameworks, Postman, SoapUI, E2E \& API Testing, Regression Automation, SonarQube, OWASP \\
+    \textbf{Languages:} Java, JavaScript, SQL, C++ \\
+    \textbf{CI/CD, Containers \& Cloud:} Jenkins, GitHub Actions, GitLab CI, Docker, Kubernetes, AWS (CLF-C02), Git, JIRA \\
+    \textbf{Backend, Web \& Databases:} Node.js, Express.js, React.js, REST APIs, MongoDB, MySQL, Zod, JWT, Socket.io
+  }}
+\end{itemize}
+\vspace{-5pt}
+
+%---------- EXPERIENCE ----------
+\section{Experience}
+\begin{itemize}[leftmargin=0in, label={}]
+  \resumeSubheading
+    {Accelya Solutions India Ltd. $|$ \emph{Engineer-II Implementation (Promoted from Engineer-I)}}{Jul 2025 -- Present}
+  \begin{itemize}[leftmargin=0.18in]
+    \resumeItem{Designed and maintained \textbf{3 Jenkins CI/CD pipelines} to automate application builds, test execution, and release validation.}
+    \resumeItem{Automated \textbf{20 regression test cases} in a modular \textbf{JavaScript framework}, saving \textbf{2 hours} per test cycle.}
+    \resumeItem{Raised \textbf{Jenkins Daily Build Report (JDBR)} coverage from \textbf{70\% to 95\%}, saving \textbf{1 hour daily} and cutting post-release defects.}
+    \resumeItem{Validated \textbf{8 core REST and SOAP API endpoints} across microservices using \textbf{Postman} and \textbf{SoapUI} to verify contract reliability.}
+    \resumeItem{Collaborated with development, release, and US-based client teams across US shifts to triage defects and support production deployments.}
+  \end{itemize}
+
+  \resumeSubheading
+    {Worldline Global Services $|$ \emph{Software Engineering Apprentice}}{Nov 2024 -- May 2025}
+  \begin{itemize}[leftmargin=0.18in]
+    \resumeItem{Completed \textbf{3-level engineering training} in OOP, JavaScript, SQL, MongoDB, RESTful APIs, and \textbf{Postman} API testing.}
+    \resumeItem{Configured version-controlled CI/CD pipelines in \textbf{GitLab CI} and \textbf{Jenkins}, applying \textbf{OWASP} security principles and \textbf{SonarQube} code quality analysis.}
+  \end{itemize}
+\end{itemize}
+\vspace{-5pt}
+
+%---------- PROJECTS ----------
+\section{Projects}
+\begin{itemize}[leftmargin=0in, label={}]
+  \resumeProjectHeading
+    {Goa Yacht Booking Platform \& Playwright Automation $|$ \href{https://goaboat.com}{goaboat.com}}
+  \begin{itemize}[leftmargin=0.18in]
+    \resumeItem{Engineered \textbf{14 Playwright end-to-end tests} covering \textbf{3 user roles} (admin, backdesk, onsite) across critical booking workflows.}
+    \resumeItem{Developed \textbf{11+ RESTful API modules} (bookings, yachts, slots, transactions, notifications) in Node.js, Express.js, and MongoDB with \textbf{Zod} validation.}
+    \resumeItem{Implemented \textbf{JWT role-based access control}, \textbf{Socket.io} real-time updates, \textbf{Nodemailer} alerts, and \textbf{Cloudinary} uploads across \textbf{3 portals}.}
+    \resumeItem{Scheduled automated slot cleanup cron jobs, generated \textbf{React-PDF} boarding passes, and configured deployments via \textbf{GitHub CI/CD}.}
+  \end{itemize}
+
+  \resumeProjectHeading
+    {Irepairwala Web Platform $|$ \href{https://irepairwala.com}{irepairwala.com}}
+  \begin{itemize}[leftmargin=0.18in]
+    \resumeItem{Optimized frontend performance by \textbf{30\%}, accelerating page load times and mobile responsiveness across customer devices.}
+    \resumeItem{Integrated a custom customer-support chatbot to automate user inquiries, driving \textbf{5\% growth} in new customer leads.}
+  \end{itemize}
+\end{itemize}
+\vspace{-5pt}
+
+%---------- CERTIFICATIONS & ACHIEVEMENTS ----------
+\section{Certifications \& Achievements}
+\begin{itemize}[leftmargin=0in, label={}]
+  \small{\item{
+    \textbf{AWS Certified Cloud Practitioner (CLF-C02)} --- Core AWS cloud services, IAM security, and architecture fundamentals. \\
+    \textbf{Docker \& Kubernetes Certification (Udemy)} --- Hands-on containerization with \textbf{Docker} and cluster fundamentals in \textbf{Kubernetes}. \\
+    \textbf{Algorithms \& Hackathons:} Solved \textbf{600+ DSA problems on LeetCode}; \textbf{Smart India Hackathon} --- College-Level Winner.
+  }}
+\end{itemize}
+\vspace{-5pt}
+
+%---------- EDUCATION ----------
+\section{Education}
+\begin{itemize}[leftmargin=0in, label={}]
+  \resumeSubheading
+    {D.Y. Patil College of Engineering, Akurdi, Pune, India --- \textnormal{B.E. in Computer Engineering (\textbf{CGPA: 9.3})}}{2021 -- 2025}
+  \small{\item{\textbf{Relevant Coursework:} Object-Oriented Programming (OOP), Operating Systems (OS), Data Structures \& Algorithms (DSA), Database Management Systems (DBMS)}}
+\end{itemize}
+
+\end{document}
