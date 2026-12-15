@@ -1,9 +1,89 @@
+const fs = require('fs');
+const path = require('path');
 const { chromium } = require('playwright');
 require('dotenv').config();
 
 const EMAIL = process.env.NAUKRI_EMAIL;
 const PASSWORD = process.env.NAUKRI_PASSWORD;
 const RESUME_PATH = process.env.RESUME_PATH;
+
+const RESUME_PREFIX = 'Shubham_Phalke_SDET_Automation_';
+const DATED_RESUME_REGEX = /^Shubham_Phalke_SDET_Automation_\d{2}_[A-Za-z]{3,4}_\d{4}\.pdf$/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function getFormattedDateIST(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'numeric',
+    year: 'numeric',
+  }).formatToParts(date);
+
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const monthName = MONTHS[Number(map.month) - 1];
+  return `${map.day}_${monthName}_${map.year}`;
+}
+
+function findLatestDatedResume(dir) {
+  if (!fs.existsSync(dir)) return null;
+
+  const matches = fs.readdirSync(dir)
+    .filter(name => DATED_RESUME_REGEX.test(name))
+    .map(name => {
+      const fullPath = path.join(dir, name);
+      return { fullPath, mtimeMs: fs.statSync(fullPath).mtimeMs };
+    })
+    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+  return matches.length > 0 ? matches[0].fullPath : null;
+}
+
+function prepareDatedResume(configuredPath, date = new Date()) {
+  const resolvedConfigured = path.resolve(__dirname, configuredPath);
+  const targetDir = path.dirname(resolvedConfigured);
+  const datedFileName = `${RESUME_PREFIX}${getFormattedDateIST(date)}.pdf`;
+  const targetPath = path.join(targetDir, datedFileName);
+
+  let sourcePath = null;
+  let isDatedSource = false;
+
+  if (fs.existsSync(resolvedConfigured)) {
+    sourcePath = resolvedConfigured;
+    isDatedSource = DATED_RESUME_REGEX.test(path.basename(resolvedConfigured));
+  } else {
+    const existingDated = findLatestDatedResume(targetDir);
+    if (existingDated) {
+      sourcePath = existingDated;
+      isDatedSource = true;
+    } else {
+      const fallbackCandidates = [
+        path.join(targetDir, 'ShubhamPhalke_Resume.pdf'),
+        path.join(__dirname, 'ShubhamPhalke_Resume.pdf'),
+      ];
+      sourcePath = fallbackCandidates.find(candidate => fs.existsSync(candidate)) || null;
+    }
+  }
+
+  if (!sourcePath) {
+    throw new Error(`Resume file not found: ${resolvedConfigured}`);
+  }
+
+  if (sourcePath !== targetPath) {
+    if (isDatedSource) {
+      fs.renameSync(sourcePath, targetPath);
+    } else {
+      fs.copyFileSync(sourcePath, targetPath);
+    }
+  }
+
+  for (const entry of fs.readdirSync(targetDir)) {
+    if (DATED_RESUME_REGEX.test(entry) && entry !== datedFileName) {
+      fs.unlinkSync(path.join(targetDir, entry));
+    }
+  }
+
+  return targetPath;
+}
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const randomDelay = (min = 1000, max = 3000) => sleep(min + Math.random() * (max - min));
@@ -49,6 +129,9 @@ async function updateResume(page) {
 
   console.log('\n--- Resume Upload ---');
   try {
+    const resumeFilePath = prepareDatedResume(RESUME_PATH);
+    console.log(`Uploading resume: ${path.basename(resumeFilePath)}`);
+
     await page.goto('https://www.naukri.com/mnjuser/profile', { waitUntil: 'domcontentloaded', timeout: 30000 });
     await randomDelay(4000, 6000);
 
@@ -57,7 +140,7 @@ async function updateResume(page) {
     try {
       const fileInput = page.locator('input[type="file"]').first();
       await fileInput.waitFor({ state: 'attached', timeout: 5000 });
-      await fileInput.setInputFiles(RESUME_PATH);
+      await fileInput.setInputFiles(resumeFilePath);
       await randomDelay(4000, 6000);
       uploaded = true;
     } catch {
@@ -66,7 +149,7 @@ async function updateResume(page) {
       await randomDelay(1000, 2000);
       const fileInput = page.locator('input[type="file"]').first();
       await fileInput.waitFor({ state: 'attached', timeout: 5000 });
-      await fileInput.setInputFiles(RESUME_PATH);
+      await fileInput.setInputFiles(resumeFilePath);
       await randomDelay(4000, 6000);
       uploaded = true;
     }
@@ -198,4 +281,8 @@ async function refreshNaukriProfile() {
   await browser.close();
 }
 
-refreshNaukriProfile();
+if (require.main === module) {
+  refreshNaukriProfile();
+}
+
+module.exports = { getFormattedDateIST, prepareDatedResume };
